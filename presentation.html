@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Intelligence: The Problem and the Impact</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc; /* Light Azure Background */
+        }
+        .section-container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 2rem 1rem;
+        }
+        .card-interactive:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+        .detail-panel {
+            transition: all 0.3s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+        }
+        .detail-panel.active {
+            max-height: 600px; /* Sufficient height for content */
+            opacity: 1;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        /* Simple animation for the simulation */
+        @keyframes pulse-slow {
+            0%, 100% { background-color: #dbeafe; } /* Blue-100 */
+            50% { background-color: #93c5fd; } /* Blue-300 */
+        }
+        @keyframes pulse-fast {
+            0%, 100% { background-color: #fca5a5; } /* Red-300 */
+            50% { background-color: #ef4444; } /* Red-500 */
+        }
+        .sim-slow {
+            animation: pulse-slow 3s infinite;
+        }
+        .sim-fast {
+            animation: pulse-fast 0.5s infinite;
+        }
+
+        /* Placeholder Comments */
+        /* <!-- Chosen Palette: Azure Blue & Charcoal Neutrals --> */
+        /* <!-- Application Structure Plan: Dashboard approach split into two main zones: "The Problem" (a narrative section with a simple simulation of speed) and "Use Cases" (a responsive grid of clickable cards). This structure directly contrasts the challenge (slow data) with the solution (immediate action via use cases), optimizing for clarity and impact. --> */
+        /* <!-- Visualization & Content Choices: 1. Speed Comparison (HTML/CSS/JS) -> Goal: Compare -> Justification: Visually demonstrates the time difference between batch and real-time. 2. Use Case Cards (HTML/Tailwind + JS interaction) -> Goal: Organize/Inform -> Viz: Grid of summary cards. Interaction: Click reveals detailed components and value proposition in a dedicated space. This prevents visual overload and encourages deep exploration. NO SVG/Mermaid used. --> */
+        /* <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. --> */
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="bg-white shadow-lg">
+        <div class="section-container py-6">
+            <h1 class="text-3xl font-extrabold text-blue-700 sm:text-4xl">The Real-Time Imperative</h1>
+            <p class="text-lg text-gray-600 mt-2">Understanding the critical need for speed and the transformative power of Real-Time Intelligence (RTI) use cases across industries.</p>
+        </div>
+    </header>
+
+    <!-- 1. The Core Problem Section (Manufacturing Scenario) -->
+    <section id="problem" class="section-container bg-white rounded-xl shadow-lg mt-8">
+        <h2 class="text-3xl font-bold text-gray-800 border-b pb-3 mb-6 border-blue-100">1. The Core Problem: Data in Motion</h2>
+        <p class="mb-8 text-gray-700 leading-relaxed">This section illustrates the limitations of traditional batch processing using a practical manufacturing scenario. It emphasizes the need for systems that can process and react to data instantaneously as it arrives, highlighting the core value proposition of Fabric's Real-Time Intelligence.</p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+            <!-- Narrative -->
+            <div class="lg:col-span-2">
+                <div class="bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mb-4 shadow-inner">
+                    <h3 class="text-xl font-semibold text-red-700 mb-2">Scenario: Proactive Manufacturing Anomaly Detection</h3>
+                    <p class="text-gray-700">A factory monitors thousands of production line sensors, aiming to detect subtle temperature or vibration spikes that signal equipment failure <strong class="font-extrabold text-red-600">before</strong> it occurs.</p>
+                </div>
+                <div class="bg-gray-100 p-6 rounded-lg mb-4">
+                    <p class="font-medium text-gray-800 mb-2">User Requirement:</p>
+                    <p class="text-lg italic text-blue-800">"I need an immediate, automated alert if a sensor reading indicates a pattern likely to lead to equipment downtime. I need to act in <strong class="text-blue-600">seconds, not minutes.</strong>"</p>
+                </div>
+                <p class="text-gray-700 mt-4">Why RTI is Essential: Traditional batch systems are too slow. By the time a Data Warehouse is loaded and queried, the failure may have already occurred. RTI's specialized engine processes data <strong class="text-blue-600">in motion</strong> for immediate, proactive action.</p>
+            </div>
+
+            <!-- Simulation -->
+            <div class="lg:col-span-1 flex flex-col items-center p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <h3 class="text-lg font-semibold mb-4 text-center">Data Action Speed Comparison</h3>
+
+                <div class="w-full flex justify-between items-center mb-4">
+                    <div class="text-sm font-medium text-gray-500">Sensor Data In &darr;</div>
+                    <div class="text-sm font-medium text-gray-500">Action Out &darr;</div>
+                </div>
+
+                <!-- Batch System (Slow) -->
+                <div class="w-full mb-6">
+                    <p class="font-bold text-base text-blue-800 mb-1">Batch (Too Slow)</p>
+                    <div class="flex items-center space-x-2">
+                        <div id="sim-slow" class="flex-grow h-6 rounded-full shadow-md sim-slow"></div>
+                        <span class="text-sm text-gray-600 font-medium">~ 1 Hour Latency</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Downtime risk is high.</p>
+                </div>
+
+                <!-- RTI System (Fast) -->
+                 <div class="w-full">
+                    <p class="font-bold text-base text-red-800 mb-1">RTI (Immediate)</p>
+                    <div class="flex items-center space-x-2">
+                        <div id="sim-fast" class="flex-grow h-6 rounded-full shadow-md sim-fast"></div>
+                        <span class="text-sm text-gray-600 font-medium">~ < 1 Second Latency</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Proactive intervention possible.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Real-World Impact: Use Cases -->
+    <section id="use-cases" class="section-container mt-8">
+        <h2 class="text-3xl font-bold text-gray-800 border-b pb-3 mb-6 border-blue-100">2. Real-World Impact: Use Cases</h2>
+        <p class="mb-8 text-gray-700 leading-relaxed">The need for instant insight spans every industry. Real-Time Intelligence in Fabric supports critical, low-latency scenarios where time is money or safety. Click on any card below to explore how specific RTI components deliver tangible business value.</p>
+
+        <!-- Use Case Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="use-case-grid">
+            <!-- Financial Services -->
+            <div class="bg-white rounded-xl shadow-md p-6 flex flex-col items-center text-center border-t-4 border-blue-500 cursor-pointer card-interactive" data-case="finance">
+                <span class="text-4xl mb-3" role="img" aria-label="Credit Card">💳</span>
+                <h3 class="text-xl font-semibold text-gray-800">Financial Services</h3>
+                <p class="text-sm text-gray-500 mt-1">Credit Card Fraud Detection</p>
+            </div>
+
+            <!-- Retail & E-commerce -->
+            <div class="bg-white rounded-xl shadow-md p-6 flex flex-col items-center text-center border-t-4 border-purple-500 cursor-pointer card-interactive" data-case="retail">
+                <span class="text-4xl mb-3" role="img" aria-label="Shopping Cart">🛒</span>
+                <h3 class="text-xl font-semibold text-gray-800">Retail & E-commerce</h3>
+                <p class="text-sm text-gray-500 mt-1">Hyper-Personalized Recommendations</p>
+            </div>
+
+            <!-- Logistics & Fleet Management -->
+            <div class="bg-white rounded-xl shadow-md p-6 flex flex-col items-center text-center border-t-4 border-yellow-500 cursor-pointer card-interactive" data-case="logistics">
+                <span class="text-4xl mb-3" role="img" aria-label="Truck">🚚</span>
+                <h3 class="text-xl font-semibold text-gray-800">Logistics & Fleet</h3>
+                <p class="text-sm text-gray-500 mt-1">Geofence Compliance & Routing</p>
+            </div>
+
+            <!-- Gaming & Media -->
+            <div class="bg-white rounded-xl shadow-md p-6 flex flex-col items-center text-center border-t-4 border-red-500 cursor-pointer card-interactive" data-case="gaming">
+                <span class="text-4xl mb-3" role="img" aria-label="Controller">🎮</span>
+                <h3 class="text-xl font-semibold text-gray-800">Gaming & Media</h3>
+                <p class="text-sm text-gray-500 mt-1">Live Player Engagement/Bonuses</p>
+            </div>
+        </div>
+
+        <!-- Detail Panel (Dynamic Content) -->
+        <div id="detail-panel" class="detail-panel bg-white rounded-xl shadow-2xl mt-8">
+            <h3 class="text-2xl font-bold mb-4 text-blue-700" id="detail-title">Select a Use Case Above to See Details</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Components Section -->
+                <div class="border border-blue-200 p-4 rounded-lg bg-blue-50">
+                    <p class="font-bold text-lg text-blue-800 mb-2">RTI Components In Use</p>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1" id="detail-components"></ul>
+                </div>
+                <!-- Value Section -->
+                <div class="border border-green-200 p-4 rounded-lg bg-green-50">
+                    <p class="font-bold text-lg text-green-800 mb-2">Business Value</p>
+                    <p class="text-gray-700" id="detail-value"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const useCases = {
+            finance: {
+                title: "Financial Services: Credit Card Fraud Detection",
+                components: [
+                    "Eventstreams ingest payment events (high volume).",
+                    "KQL Database queries velocity and location patterns in real-time.",
+                    "Data Activator monitors transactions for immediate anomaly detection."
+                ],
+                value: "Reduces fraud losses and enhances customer trust by blocking suspicious transactions instantly."
+            },
+            retail: {
+                title: "Retail & E-commerce: Hyper-Personalized Recommendations",
+                components: [
+                    "Eventstreams capture clickstreams and purchase intent (in-session data).",
+                    "KQL queries and Power BI visuals update personalized product displays.",
+                    "Optimization goal: Low-latency updates within 500ms."
+                ],
+                value: "Increases conversion rates and basket size by ensuring recommendations are contextually relevant to the live shopping session."
+            },
+            logistics: {
+                title: "Logistics & Fleet Management: Geofence Compliance",
+                components: [
+                    "Eventstreams ingest GPS data (continuous stream).",
+                    "KQL geo-spatial functions determine location and deviation from routes.",
+                    "Data Activator alerts dispatch on deviations or unauthorized stops."
+                ],
+                value: "Improves operational efficiency, reduces fuel waste, and ensures regulatory compliance through instant alerts."
+            },
+            gaming: {
+                title: "Gaming & Media: Live Player Engagement",
+                components: [
+                    "Eventstreams process high-volume game events (actions, performance).",
+                    "KQL queries monitor player performance and engagement patterns.",
+                    "Data Activator triggers in-game bonuses or messaging based on live criteria."
+                ],
+                value: "Boosts player retention and engagement by adapting the game experience with contextual, real-time rewards."
+            }
+        };
+
+        const cardElements = document.querySelectorAll('.card-interactive');
+        const detailPanel = document.getElementById('detail-panel');
+        const detailTitle = document.getElementById('detail-title');
+        const detailComponents = document.getElementById('detail-components');
+        const detailValue = document.getElementById('detail-value');
+        let activeCase = null;
+
+        function showDetails(caseId) {
+            const data = useCases[caseId];
+
+            detailTitle.textContent = data.title;
+            detailValue.textContent = data.value;
+
+            detailComponents.innerHTML = '';
+            data.components.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                detailComponents.appendChild(li);
+            });
+
+            // Toggle active panel state
+            if (activeCase === caseId) {
+                detailPanel.classList.remove('active');
+                cardElements.forEach(card => card.classList.remove('ring-4', 'ring-blue-300'));
+                activeCase = null;
+            } else {
+                detailPanel.classList.add('active');
+                cardElements.forEach(card => card.classList.remove('ring-4', 'ring-blue-300'));
+                document.querySelector(`[data-case="${caseId}"]`).classList.add('ring-4', 'ring-blue-300');
+                activeCase = caseId;
+            }
+
+             // Scroll to the panel for visibility on mobile
+            if (detailPanel.classList.contains('active')) {
+                 setTimeout(() => {
+                    detailPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 300);
+            }
+        }
+
+        cardElements.forEach(card => {
+            card.addEventListener('click', () => {
+                showDetails(card.getAttribute('data-case'));
+            });
+        });
+
+        // Initialize: Ensure the panel starts closed
+        detailPanel.classList.remove('active');
+    </script>
+</body>
+</html>

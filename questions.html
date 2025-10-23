@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTI Core Concepts Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .question-card {
+            border: 1px solid #e0e7ff;
+            background-color: #f7f9ff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .option-button {
+            transition: all 0.2s;
+        }
+        .option-button:hover:not(.disabled) {
+            background-color: #eff6ff;
+            border-color: #93c5fd;
+        }
+        .correct {
+            background-color: #d1fae5; /* Green 100 */
+            border-color: #34d399; /* Green 400 */
+            color: #065f46; /* Green 800 */
+        }
+        .incorrect {
+            background-color: #fee2e2; /* Red 100 */
+            border-color: #f87171; /* Red 400 */
+            color: #991b1b; /* Red 800 */
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1 class="text-3xl font-extrabold text-blue-700 text-center mb-2">RTI Knowledge Check</h1>
+        <p class="text-center text-gray-600 mb-8">Test your understanding of The Real-Time Imperative and its core use cases.</p>
+
+        <!-- Quiz Area -->
+        <div id="quiz-area">
+            <!-- Questions will be injected here -->
+        </div>
+
+        <!-- Submission and Score Area -->
+        <div class="mt-8 text-center">
+            <button id="submit-quiz" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition duration-200" onclick="submitQuiz()">
+                Submit Quiz
+            </button>
+            <div id="score-display" class="mt-4 text-xl font-semibold text-gray-800"></div>
+            <button id="reset-quiz" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg mt-3 transition duration-200 hidden" onclick="loadQuiz()">
+                Start Over
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data structure for the quiz
+        const quizData = [
+            {
+                question: "What is the primary limitation of traditional **Batch Processing** in the proactive manufacturing anomaly detection scenario?",
+                options: [
+                    "It consumes too much storage in the Data Warehouse.",
+                    "It is too slow to react to subtle sensor spikes *before* equipment failure occurs.",
+                    "It has inherent data quality and corruption issues.",
+                    "It cannot process high volumes of sensor data."
+                ],
+                answer: 1, // Index of the correct option (second option)
+                concept: "The Core Problem"
+            },
+            {
+                question: "What is the core value proposition of **Real-Time Intelligence (RTI)** in the context of proactive action?",
+                options: [
+                    "It reduces the need for human analysts to review data.",
+                    "It specializes in processing data **'in motion'** for immediate, proactive action.",
+                    "It standardizes ETL processes across different data silos.",
+                    "It reduces the complexity of generating monthly reports."
+                ],
+                answer: 1,
+                concept: "Core Value"
+            },
+            {
+                question: "In Financial Services Fraud Detection, which RTI component is primarily responsible for **monitoring transactions** for velocity/location anomalies and triggering instant alerts?",
+                options: [
+                    "Eventstreams (for ingestion)",
+                    "KQL Database (for pattern querying)",
+                    "Data Activator (for monitoring and alerting)",
+                    "Power BI (for visualization)"
+                ],
+                answer: 2,
+                concept: "Components & Use Case"
+            },
+            {
+                question: "Which industry use case focuses on updating **hyper-personalized product displays within 500ms** to increase conversion rates and basket size?",
+                options: [
+                    "Logistics & Fleet Management (Geofence Compliance)",
+                    "Retail & E-commerce (Recommendations)",
+                    "Financial Services (Fraud Detection)",
+                    "Gaming & Media (Live Player Engagement)"
+                ],
+                answer: 1,
+                concept: "Use Case Impact"
+            },
+            {
+                question: "For Logistics & Fleet Management, what type of query functionality is essential in the KQL Database for determining a vehicle's location and detecting **Geofence deviations**?",
+                options: [
+                    "Geospatial functions",
+                    "String parsing functions",
+                    "Authentication and Security functions",
+                    "Advanced machine learning models"
+                ],
+                answer: 0,
+                concept: "Components & Use Case"
+            }
+        ];
+
+        let userAnswers = {}; // Stores user selections: {qIndex: selectedOptionIndex}
+        let quizSubmitted = false;
+        const quizArea = document.getElementById('quiz-area');
+        const submitButton = document.getElementById('submit-quiz');
+        const resetButton = document.getElementById('reset-quiz');
+        const scoreDisplay = document.getElementById('score-display');
+
+
+        // Function to load the quiz UI
+        function loadQuiz() {
+            quizArea.innerHTML = '';
+            userAnswers = {};
+            quizSubmitted = false;
+            submitButton.classList.remove('hidden');
+            resetButton.classList.add('hidden');
+            scoreDisplay.textContent = '';
+
+            quizData.forEach((q, qIndex) => {
+                const card = document.createElement('div');
+                card.className = 'question-card shadow-md';
+                card.innerHTML = `
+                    <p class="text-base text-gray-500 mb-1 font-medium">Concept: ${q.concept}</p>
+                    <p class="text-xl font-bold text-gray-800 mb-4">${qIndex + 1}. ${q.question}</p>
+                    <div class="options-container space-y-3" id="options-${qIndex}">
+                        ${q.options.map((option, oIndex) => `
+                            <button
+                                id="q${qIndex}-o${oIndex}"
+                                class="option-button w-full text-left py-3 px-4 border border-gray-300 rounded-md bg-white text-gray-700 focus:outline-none"
+                                onclick="selectAnswer(${qIndex}, ${oIndex})"
+                            >
+                                ${String.fromCharCode(65 + oIndex)}. ${option}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                quizArea.appendChild(card);
+            });
+        }
+
+        // Function to handle answer selection
+        function selectAnswer(qIndex, oIndex) {
+            if (quizSubmitted) return;
+
+            userAnswers[qIndex] = oIndex;
+            const container = document.getElementById(`options-${qIndex}`);
+            const buttons = container.querySelectorAll('.option-button');
+
+            // Reset visual state for all buttons in this question
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'border-blue-500', 'font-semibold');
+            });
+
+            // Highlight the selected button
+            const selectedButton = document.getElementById(`q${qIndex}-o${oIndex}`);
+            selectedButton.classList.add('bg-blue-100', 'border-blue-500', 'font-semibold');
+        }
+
+        // Function to grade and display results
+        function submitQuiz() {
+            if (quizSubmitted) return;
+            quizSubmitted = true;
+            submitButton.classList.add('hidden');
+            resetButton.classList.remove('hidden');
+
+            let correctCount = 0;
+
+            quizData.forEach((q, qIndex) => {
+                const container = document.getElementById(`options-${qIndex}`);
+                const buttons = container.querySelectorAll('.option-button');
+
+                buttons.forEach((btn, oIndex) => {
+                    btn.classList.add('disabled');
+                    btn.classList.remove('bg-blue-100', 'border-blue-500', 'font-semibold'); // Remove selection highlight
+
+                    const isCorrectAnswer = (oIndex === q.answer);
+                    const isUserSelection = (oIndex === userAnswers[qIndex]);
+
+                    if (isCorrectAnswer) {
+                        btn.classList.add('correct');
+                    } else if (isUserSelection) {
+                        btn.classList.add('incorrect');
+                    }
+                });
+
+                // Tally the score
+                if (userAnswers[qIndex] === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            scoreDisplay.textContent = `Quiz Complete! You scored ${correctCount} out of ${quizData.length}.`;
+            scoreDisplay.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Initial load
+        window.onload = loadQuiz;
+    </script>
+</body>
+</html>
